@@ -1,0 +1,34 @@
+import { test, expect } from "@playwright/test";
+test("workspace", async ({ page }) => {
+  page.on("pageerror", (e) => console.error(e));
+  await page.goto("/");
+  await expect(page.locator("h1")).toHaveText("Ari_Supernatural");
+  await page.screenshot({ path: "test-results/desktop.png" });
+  await page.locator(".xterm textarea").focus();
+  await page.keyboard.type("open SO");
+  await page.keyboard.press("Tab");
+  await page.keyboard.press("Enter");
+  await expect(page.locator("h1")).toContainText("SOUL");
+  await page.getByTitle("Split Editor").click();
+  await expect(page.locator(".monaco-editor").first()).toBeVisible();
+  await page.keyboard.press("Control+p");
+  await page.locator(".popup input").fill("music");
+  await page.keyboard.press("Enter");
+  await expect(page.locator("article")).toContainText("Snowglobe");
+  await page.keyboard.press("Control+Shift+p");
+  await page.locator(".popup input").fill("Toggle Theme");
+  await page.keyboard.press("Enter");
+  await page.reload();
+  await expect(page.locator(".light article")).toContainText("Snowglobe");
+});
+test("mobile", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto("/");
+  await expect(page.locator("h1")).toBeVisible();
+  await page.screenshot({ path: "test-results/mobile.png" });
+  await page.getByTitle("Menu").click();
+  await page.locator("aside").getByText("TOOLS.md").click();
+  await expect(page.locator("article")).toContainText("Local Notes");
+  await page.locator("footer").getByText("AriShell").click();
+  await expect(page.locator(".shell")).toBeVisible();
+});
