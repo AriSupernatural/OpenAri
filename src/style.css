@@ -665,3 +665,35 @@ center {
     padding-top: 18px;
   }
 }
+.adminbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  padding: 3px 12px;
+  background: var(--selected);
+  gap: 3px;
+}
+.adminbar span {
+  flex: 1;
+  overflow-wrap: anywhere;
+  min-width: 80px;
+}
+.adminbar button,
+form.popup button {
+  color: var(--accent);
+}
+form.popup {
+  padding: 18px;
+}
+form.popup p {
+  line-height: 1.7;
+}
+form.popup button {
+  display: inline-flex;
+  padding: 8px 15px;
+  background: var(--selected);
+  margin-right: 8px;
+}
+form.popup a {
+  color: var(--accent);
+}

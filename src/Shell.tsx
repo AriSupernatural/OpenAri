@@ -5,7 +5,7 @@ import { useEffect, useRef } from "react";
 import { children, directory, resolve, files, nameOf, owner } from "./fs";
 import { version } from "../package.json";
 const commands =
-  "help whoami ls tree cat cd pwd clear history neofetch version open".split(
+  "help whoami ls tree cat cd pwd clear history neofetch version open sudo".split(
     " ",
   );
 function tree(dir: string, prefix = ""): string {
@@ -25,16 +25,20 @@ function tree(dir: string, prefix = ""): string {
 export default function Shell({
   light,
   open,
+  sudo,
   reset,
 }: {
   light: boolean;
   open: (p: string) => void;
+  sudo: (line: string, dir: string) => string;
   reset: number;
 }) {
   const el = useRef<HTMLDivElement>(null),
+    admin = useRef(sudo),
     callback = useRef(open),
     term = useRef<Terminal | null>(null);
   callback.current = open;
+  admin.current = sudo;
   useEffect(() => {
     const t = (term.current = new Terminal({
       convertEol: true,
@@ -58,6 +62,7 @@ export default function Shell({
     function run() {
       const [cmd, arg, ...extra] = line.trim().split(/\s+/);
       const p = resolve(dir, arg || "");
+      if (cmd === "sudo") return admin.current(line, dir);
       if (extra.length) return "Too many arguments";
       if (["ls", "tree", "cd"].includes(cmd) && arg && !directory(p))
         return "Directory not found: " + arg;
@@ -67,7 +72,8 @@ export default function Shell({
         case "help":
           return (
             commands.join("  ") +
-            "\nUsage: cat <file> | open <file> | cd [directory]"
+            "\nUsage: cat <file> | open <file> | cd [directory]\n" +
+            admin.current("sudo", dir)
           );
         case "ls":
           return children(p)
@@ -89,7 +95,7 @@ export default function Shell({
         case "version":
           return "OpenAri " + version;
         case "whoami":
-          return owner;
+          return files["IDENTITY.md"].match(/^# (.+)$/m)?.[1] || owner;
         case "neofetch":
           return (
             "ari@openari\n-------------------------\nOS: OpenAri\nSpecies: " +
@@ -133,9 +139,11 @@ export default function Shell({
         const options = (
           line === word
             ? commands
-            : children(resolve(dir, base)).map(
-                (f) => base + nameOf(f) + (directory(f) ? "/" : ""),
-              )
+            : /^sudo\s+\S*$/.test(line)
+              ? ["login", "edit", "append", "save", "cancel", "logout"]
+              : children(resolve(dir, base)).map(
+                  (f) => base + nameOf(f) + (directory(f) ? "/" : ""),
+                )
         ).filter((f) => f.startsWith(word));
         if (options.length === 1)
           line +=
@@ -144,7 +152,8 @@ export default function Shell({
         else if (options.length) t.write("\n" + options.join("  ") + "\n");
         prompt();
       } else if (data === "\r") {
-        if (line.trim()) history.push(line);
+        if (line.trim() && !/^sudo\s+(login|append)\b/.test(line.trim()))
+          history.push(line);
         pos = history.length;
         t.write("\n");
         const out = run();
@@ -159,6 +168,12 @@ export default function Shell({
         t.write("\n");
         prompt();
       } else if (!/[\x00-\x1f\x7f]/.test(data)) {
+        if (/github_pat_|ghp_/.test(line + data)) {
+          line = "";
+          t.writeln("\n请在 sudo login 弹窗中输入令牌");
+          prompt();
+          return;
+        }
         line += data;
         t.write(data);
       }

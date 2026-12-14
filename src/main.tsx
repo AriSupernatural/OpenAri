@@ -6,6 +6,8 @@ import { create } from "zustand";
 import { persist } from "zustand/middleware";
 import "@vscode/codicons/dist/codicon.css";
 import "./style.css";
+import { sync } from "./github";
+import { useSudo } from "./useSudo";
 import Shell from "./Shell";
 import {
   home,
@@ -85,6 +87,33 @@ function App() {
     [max, maximize] = useState(false),
     [reset, restart] = useState(0),
     [message, toast] = useState("");
+  const [, refresh] = useState(0);
+  const published = useRef(new Set<string>());
+  function update(path: string, text: string) {
+    files[path] = text;
+    refresh((n) => n + 1);
+  }
+  useEffect(() => {
+    if (import.meta.env.PROD)
+      void sync((p, t) => {
+        if (!published.current.has(p) && files[p] !== t) update(p, t);
+      });
+  }, []);
+  const sudo = useSudo(
+    (p) => {
+      open(p);
+      set({ mode: "split" });
+    },
+    (p, t) => {
+      published.current.add(p);
+      update(p, t);
+      open(p);
+      set({ mode: "Preview" });
+    },
+  );
+  const draft = sudo.draft?.path === file ? sudo.draft : null;
+  const content = draft?.text ?? files[file];
+  const currentOwner = files[home].match(/^# (.+)$/m)?.[1] || owner;
   const [outline, outlineOpen] = useState(false);
   const article = useRef<HTMLElement>(null);
   const tr = (a: string, b: string) => (zh ? b : a);
@@ -210,6 +239,12 @@ function App() {
   }, [file, zh]);
   useEffect(() => {
     function keys(e: KeyboardEvent) {
+      if (sudo.ui) return;
+      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "s" && draft) {
+        e.preventDefault();
+        sudo.run("sudo save", "");
+        return;
+      }
       const k = e.key.toLowerCase();
       if (k === "escape") {
         pop("");
@@ -356,7 +391,7 @@ function App() {
         <nav>
           {nav}
           <div className="grow" />
-          {btn("account", owner, () => open(home))}
+          {btn("account", currentOwner, () => open(home))}
           {btn("settings-gear", tr("Settings", "设置"), () => pop("settings"))}
         </nav>
         {drawer && <div className="shade mobile" onClick={() => show(false)} />}
@@ -509,6 +544,48 @@ function App() {
                   </div>
                 )}
               </div>
+              {(sudo.signed || sudo.status) && !sudo.ui && (
+                <div className="adminbar">
+                  <span role="status">
+                    {sudo.busy
+                      ? "GitHub…"
+                      : sudo.status || sudo.draft?.path || "AriSupernatural"}
+                  </span>
+                  {sudo.draft && (
+                    <>
+                      <button
+                        disabled={sudo.busy}
+                        onClick={() => {
+                          open(sudo.draft!.path);
+                          set({ mode: "split" });
+                        }}
+                      >
+                        Draft
+                      </button>
+                      <button
+                        disabled={sudo.busy}
+                        onClick={() => sudo.run("sudo save", "")}
+                      >
+                        Publish
+                      </button>
+                      <button
+                        disabled={sudo.busy}
+                        onClick={() => sudo.run("sudo cancel", "")}
+                      >
+                        Cancel
+                      </button>
+                    </>
+                  )}
+                  {sudo.signed && (
+                    <button
+                      disabled={sudo.busy}
+                      onClick={() => sudo.run("sudo logout", "")}
+                    >
+                      Logout
+                    </button>
+                  )}
+                </div>
+              )}
               {file ? (
                 <>
                   <div className="crumb">
@@ -537,7 +614,14 @@ function App() {
                   <div className={"editor " + mode} key={file}>
                     {mode !== "Preview" && (
                       <Suspense fallback={<p>Loading Monaco…</p>}>
-                        <Raw path={file} light={light} />
+                        <Raw
+                          key={draft?.sha || files[file]}
+                          value={content}
+                          editable={!!draft}
+                          busy={sudo.busy}
+                          change={sudo.change}
+                          light={light}
+                        />
                       </Suspense>
                     )}
                     {mode !== "Raw" && (
@@ -573,7 +657,7 @@ function App() {
                                   {file === home &&
                                     node?.position &&
                                     (() => {
-                                      const key = files[file]
+                                      const key = content
                                         .split("\n")
                                         [node.position.start.line - 1]?.match(
                                           /^- \*\*(\w+):/,
@@ -595,7 +679,7 @@ function App() {
                               ),
                             }}
                           >
-                            {files[file].replace(/^---\n[\s\S]*?\n---\n/, "")}
+                            {content.replace(/^---\n[\s\S]*?\n---\n/, "")}
                           </Markdown>
                         </div>
                       </article>
@@ -633,7 +717,7 @@ function App() {
               )}
               {btn("close", "Hide Terminal", toggle)}
             </div>
-            <Shell light={light} open={open} reset={reset} />
+            <Shell sudo={sudo.run} light={light} open={open} reset={reset} />
           </section>
         </main>
       </div>
@@ -651,13 +735,12 @@ function App() {
           <>
             <span className="desktop">UTF-8　 LF</span>
             <span>{icon("markdown")} Markdown</span>
-            <span>
-              {icon("lock")} {tr("Read-only", "只读")}
-            </span>
+            <span>{draft ? "Draft" : tr("Read-only", "只读")}</span>
           </>
         )}
         {btn("color-mode", tr("Toggle Theme", "切换主题"), () => perform(2))}
       </footer>
+      {sudo.ui}
       {popup && (
         <div className="shade" onMouseDown={() => pop("")}>
           <div className="popup" onMouseDown={(e) => e.stopPropagation()}>
@@ -665,7 +748,7 @@ function App() {
               <center>
                 <img width="54" src="/ari.svg" />
                 <h2>OpenAri</h2>Human by nature. Agent by design.
-                <p>openari.262144.top · {owner}</p>
+                <p>openari.262144.top · {currentOwner}</p>
               </center>
             ) : popup === "settings" || popup === "actions" ? (
               <>

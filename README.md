@@ -55,3 +55,14 @@ npm run preview
 4. 仅在域名所有者授权后，在 Pages 项目 Custom domains 中添加 openari.262144.top，按控制台提示核对 DNS 和证书。不要覆盖现有记录。详见 [自定义域名](https://developers.cloudflare.com/pages/configuration/custom-domains/)。
 
 第三方组件许可见各依赖的 LICENSE。[Codicons](https://github.com/microsoft/vscode-codicons) 图标由 Microsoft 提供，采用 [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)。
+
+## sudo 站主编辑
+
+本站采用静态 Pages 外壳，生产环境在打开页面时从 AriSupernatural/OpenAri 的 main 分支同步白名单中的 Markdown。GitHub Raw 无法连接时尝试 GitHub Contents API，离线或读取失败则保留构建快照。GitHub 缓存可能使访客延迟几分钟看到更新。删除敏感信息时还应清理 Git 历史并更新构建快照。代码和新增路径仍需重新部署。
+
+1. 只在可信的 https://openari.pages.dev 上使用。打开 AriShell，输入 `sudo login`。在 [GitHub 设置](https://github.com/settings/personal-access-tokens/new) 创建短期 fine-grained token，仅选 OpenAri，授予 Contents 读写。令牌仅粘贴到弹出的密码框，切勿输入命令、聊天或提交到仓库。该令牌具备仓库内容写权限，请妥善保护并在使用后按需撤销。
+2. 通过 GitHub API 校验账号 ID 与仓库权限。输入 `sudo edit IDENTITY.md`，在 Monaco 源码区编辑并检查预览。或输入 `sudo append HEARTBEAT.md 今天的动态` 建立追加草稿。每次只编辑一个文件。
+3. 输入 `sudo save` 或点 Publish，确认后用原文件 SHA 提交到 main。若版本冲突，请复制草稿、取消并重新打开，合并后再发布。使用 `sudo cancel` 放弃草稿。
+4. 使用 `sudo logout` 清除本页凭据。登录状态和草稿只保存在内存中。刷新会丢弃未保存内容。登录不会开启系统 Shell。访问控制由 GitHub 对仓库的实际权限执行，前端的账号校验只限制本站入口。不要给访客仓库写权限。
+
+运行 `node sudo-check.mjs` 检查模拟 API 的身份、路径、保存及冲突处理。部署时保留 public/_headers。

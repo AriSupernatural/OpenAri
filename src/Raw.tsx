@@ -4,7 +4,7 @@ import "monaco-editor/esm/vs/editor/contrib/folding/browser/folding";
 import "monaco-editor/esm/vs/basic-languages/markdown/markdown.contribution";
 import Worker from "monaco-editor/esm/vs/editor/editor.worker?worker";
 import { useEffect, useRef } from "react";
-import { files } from "./fs";
+
 Object.assign(self, { MonacoEnvironment: { getWorker: () => new Worker() } });
 monaco.editor.defineTheme("modern", {
   base: "vs-dark",
@@ -12,14 +12,27 @@ monaco.editor.defineTheme("modern", {
   rules: [],
   colors: { "editor.background": "#1f1f1f" },
 });
-export default function Raw({ path, light }: { path: string; light: boolean }) {
+export default function Raw({
+  value,
+  editable,
+  busy,
+  change,
+  light,
+}: {
+  value: string;
+  editable: boolean;
+  busy: boolean;
+  change: (text: string) => void;
+  light: boolean;
+}) {
+  const instance = useRef<monaco.editor.IStandaloneCodeEditor | null>(null);
   const host = useRef<HTMLDivElement>(null);
   useEffect(() => {
     const editor = monaco.editor.create(host.current!, {
-      readOnly: true,
+      readOnly: !editable || busy,
       automaticLayout: true,
       language: "markdown",
-      value: files[path],
+      value,
       padding: { top: 16 },
       fontSize: 14,
       wordWrap: "on",
@@ -28,8 +41,16 @@ export default function Raw({ path, light }: { path: string; light: boolean }) {
       lineNumbers: "on",
       scrollBeyondLastLine: false,
     });
+    instance.current = editor;
+    if (editable) {
+      editor.onDidChangeModelContent(() => change(editor.getValue()));
+      editor.focus();
+    }
     return () => editor.dispose();
-  }, [path]);
+  }, []);
+  useEffect(() => {
+    instance.current?.updateOptions({ readOnly: !editable || busy });
+  }, [editable, busy]);
   useEffect(() => monaco.editor.setTheme(light ? "vs" : "modern"), [light]);
   return <div className="raw" ref={host} />;
 }
