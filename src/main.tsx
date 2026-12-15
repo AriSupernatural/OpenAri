@@ -666,7 +666,7 @@ function App() {
                                 file === home && node?.position && /^- (?:\*\*)?Avatar:/.test(content.split("\n")[node.position.start.line - 1] ?? "") ? (
                                   <li className="avatar-field">
                                     Avatar:
-                                    <img className="identity-avatar" alt="Ariana Grande — petal" src="/avatars/petal.jpg" onError={(event) => { event.currentTarget.hidden = true; }} />
+                                    <img className="identity-avatar" alt="Ariana Grande — petal" src={/^avatars\/[a-zA-Z0-9_.-]+$/.test(identityField(content, "Avatar") || "") ? "/" + identityField(content, "Avatar") : "/ari.svg"} onError={(event) => { if (!event.currentTarget.src.endsWith("/ari.svg")) event.currentTarget.src = "/ari.svg"; }} />
                                   </li>
                                 ) : (
                                 <li>
