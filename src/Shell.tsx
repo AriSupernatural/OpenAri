@@ -2,7 +2,7 @@ import { Terminal } from "@xterm/xterm";
 import { FitAddon } from "@xterm/addon-fit";
 import "@xterm/xterm/css/xterm.css";
 import { useEffect, useRef } from "react";
-import { children, directory, resolve, files, nameOf, owner } from "./fs";
+import { children, directory, resolve, files, localizedText, nameOf, owner } from "./fs";
 import { version } from "../package.json";
 const commands =
   "help whoami ls tree cat cd pwd clear history neofetch version open sudo".split(
@@ -27,18 +27,22 @@ export default function Shell({
   open,
   sudo,
   reset,
+  zh,
 }: {
   light: boolean;
   open: (p: string) => void;
   sudo: (line: string, dir: string) => string;
   reset: number;
+  zh: boolean;
 }) {
   const el = useRef<HTMLDivElement>(null),
     admin = useRef(sudo),
+    locale = useRef(zh),
     callback = useRef(open),
     term = useRef<Terminal | null>(null);
   callback.current = open;
   admin.current = sudo;
+  locale.current = zh;
   useEffect(() => {
     const t = (term.current = new Terminal({
       convertEol: true,
@@ -106,7 +110,7 @@ export default function Shell({
         case "open":
           if (!Object.hasOwn(files, p))
             return "File not found: " + (arg || "<file>");
-          if (cmd === "cat") return files[p].trimEnd();
+          if (cmd === "cat") return localizedText(p, locale.current).trimEnd();
           callback.current(p);
           return "";
         default:
