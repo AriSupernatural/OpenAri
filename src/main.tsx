@@ -13,6 +13,7 @@ import {
   home,
   owner,
   files,
+  localizedText,
   paths,
   nameOf,
   parent,
@@ -35,7 +36,7 @@ const defaults = {
   file: home,
   mode: "Preview",
   light: false,
-  zh: false,
+  zh: navigator.language.toLowerCase().startsWith("zh"),
 };
 const usePrefs = create(persist(() => defaults, { name: "openari.v1" }));
 const set = usePrefs.setState;
@@ -102,17 +103,17 @@ function App() {
   const sudo = useSudo(
     (p) => {
       open(p);
-      set({ mode: "split" });
+      set({ mode: "split", zh: true });
     },
     (p, t) => {
       published.current.add(p);
       update(p, t);
       open(p);
-      set({ mode: "Preview" });
+      set({ mode: "Preview", zh: true });
     },
   );
   const draft = sudo.draft?.path === file ? sudo.draft : null;
-  const content = draft?.text ?? files[file];
+  const content = draft?.text ?? localizedText(file, zh);
   const currentOwner = files[home].match(/^# (.+)$/m)?.[1] || owner;
   const [outline, outlineOpen] = useState(false);
   const article = useRef<HTMLElement>(null);
@@ -203,7 +204,7 @@ function App() {
       try {
         await navigator.clipboard.writeText(
           i === 9
-            ? files[file]
+            ? localizedText(file, zh)
             : location.origin + "/?file=" + encodeURIComponent(file),
         );
         toast(tr("Copied", "已复制"));
@@ -215,7 +216,7 @@ function App() {
     if (i === 10) {
       const a = document.createElement("a");
       a.href = URL.createObjectURL(
-        new Blob([files[file]], { type: "text/markdown" }),
+        new Blob([localizedText(file, zh)], { type: "text/markdown;charset=utf-8" }),
       );
       a.download = nameOf(file);
       a.click();
@@ -352,7 +353,7 @@ function App() {
       panel === k,
     ),
   );
-  const headings = files[file]?.match(/^#{1,3} .+/gm) || [];
+  const headings = content?.match(/^#{1,3} .+/gm) || [];
   return (
     <div className={"app " + (light ? "light" : "")}>
       <header>
@@ -383,8 +384,16 @@ function App() {
             set({ mode: mode === "split" ? "Preview" : "split" }),
           )}
         </div>
+        <button
+          className="language-toggle"
+          title={tr("Switch to Chinese", "切换至英文")}
+          aria-label={tr("Switch to Chinese", "切换至英文")}
+          onClick={() => perform(5)}
+        >
+          {icon("globe")} {zh ? "EN" : "中文"}
+        </button>
         <div className="mobile">
-          {btn("gear", "Settings", () => pop("settings"))}
+          {btn("gear", tr("Settings", "设置"), () => pop("settings"))}
         </div>
       </header>
       <div className="body">
@@ -468,7 +477,7 @@ function App() {
                   {filter &&
                     paths
                       .filter((p) =>
-                        (p + files[p])
+                        (p + localizedText(p, zh))
                           .toLowerCase()
                           .includes(filter.toLowerCase()),
                       )
@@ -480,7 +489,7 @@ function App() {
                         >
                           {p}
                           <small>
-                            {files[p]
+                            {localizedText(p, zh)
                               .split("\n")
                               .find((l) =>
                                 l.toLowerCase().includes(filter.toLowerCase()),
@@ -557,10 +566,10 @@ function App() {
                         disabled={sudo.busy}
                         onClick={() => {
                           open(sudo.draft!.path);
-                          set({ mode: "split" });
+                          set({ mode: "split", zh: true });
                         }}
                       >
-                        Draft
+                        {tr("Chinese source draft", "中文原稿") }
                       </button>
                       <button
                         disabled={sudo.busy}
@@ -615,7 +624,7 @@ function App() {
                     {mode !== "Preview" && (
                       <Suspense fallback={<p>Loading Monaco…</p>}>
                         <Raw
-                          key={draft?.sha || files[file]}
+                          key={draft?.sha || content}
                           value={content}
                           editable={!!draft}
                           busy={sudo.busy}
@@ -717,7 +726,7 @@ function App() {
               )}
               {btn("close", "Hide Terminal", toggle)}
             </div>
-            <Shell sudo={sudo.run} light={light} open={open} reset={reset} />
+            <Shell sudo={sudo.run} light={light} open={open} reset={reset} zh={zh} />
           </section>
         </main>
       </div>
@@ -735,7 +744,7 @@ function App() {
           <>
             <span className="desktop">UTF-8　 LF</span>
             <span>{icon("markdown")} Markdown</span>
-            <span>{draft ? "Draft" : tr("Read-only", "只读")}</span>
+            <span>{draft ? tr("Chinese source draft", "中文原稿") : tr("Read-only", "只读")}</span>
           </>
         )}
         {btn("color-mode", tr("Toggle Theme", "切换主题"), () => perform(2))}
