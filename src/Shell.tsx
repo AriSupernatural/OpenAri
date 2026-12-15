@@ -2,7 +2,7 @@ import { Terminal } from "@xterm/xterm";
 import { FitAddon } from "@xterm/addon-fit";
 import "@xterm/xterm/css/xterm.css";
 import { useEffect, useRef } from "react";
-import { children, directory, resolve, files, localizedText, nameOf, owner } from "./fs";
+import { children, directory, resolve, files, localizedText, identityField, nameOf, owner } from "./fs";
 import { version } from "../package.json";
 const commands =
   "help whoami ls tree cat cd pwd clear history neofetch version open sudo".split(
@@ -99,11 +99,11 @@ export default function Shell({
         case "version":
           return "OpenAri " + version;
         case "whoami":
-          return files["IDENTITY.md"].match(/^# (.+)$/m)?.[1] || owner;
+          return identityField(files["IDENTITY.md"], "Name") || owner;
         case "neofetch":
           return (
             "ari@openari\n-------------------------\nOS: OpenAri\nSpecies: " +
-            files["IDENTITY.md"].match(/Creature:\*\* (.+)/)?.[1] +
+            (identityField(localizedText("IDENTITY.md", locale.current), "Creature") ?? "Human") +
             "\nRuntime: Biological\nFramework: OpenClaw\nInterface: VS Code\nShell: AriShell\nStatus: Evolving"
           );
         case "cat":
