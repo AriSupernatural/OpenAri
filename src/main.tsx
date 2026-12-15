@@ -637,9 +637,6 @@ function App() {
                     {mode !== "Raw" && (
                       <article ref={article}>
                         <div className={file === home ? "identity" : ""}>
-                          {file === home && identityField(content, "Avatar")?.startsWith("https://cdn.coveratlas.com/") && (
-                            <img className="identity-avatar" alt="Ariana Grande — petal" src={identityField(content, "Avatar")} />
-                          )}
                           <Markdown
                             remarkPlugins={[gfm]}
                             components={{
@@ -666,6 +663,12 @@ function App() {
                                 </a>
                               ),
                               li: ({ children, node }) => (
+                                file === home && node?.position && /^- (?:\*\*)?Avatar:/.test(content.split("\n")[node.position.start.line - 1] ?? "") ? (
+                                  <li className="avatar-field">
+                                    Avatar:
+                                    <img className="identity-avatar" alt="Ariana Grande — petal" src="/avatars/petal.jpg" onError={(event) => { event.currentTarget.hidden = true; }} />
+                                  </li>
+                                ) : (
                                 <li>
                                   {file === home &&
                                     node?.position &&
@@ -691,6 +694,7 @@ function App() {
                                     })()}
                                   {children}
                                 </li>
+                                )
                               ),
                             }}
                           >
