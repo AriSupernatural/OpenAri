@@ -31,7 +31,7 @@ npm run preview
 - 首次访问以预览模式打开 IDENTITY.md。通过上方 Raw、Preview 和分屏按钮切换视图。在源码区聚焦后按 Cmd/Ctrl + F 使用 Monaco 查找。
 - Cmd/Ctrl + P 快速打开文件，Cmd/Ctrl + Shift + P 或标题栏搜索框打开命令面板。Cmd/Ctrl + Shift + F 搜索工作区，Cmd/Ctrl + B 切换侧栏，Cmd/Ctrl 加反引号切换终端，Esc 退出浮层。部分浏览器会保留快捷键，可使用相应按钮。
 - 标签栏右侧省略号内可以复制、下载或复制文件链接。剪贴板需要 HTTPS 或 localhost。示例链接为 `/?file=skills%2Fmusic%2FSKILL.md`。
-- 拖动侧栏右边缘或终端上边缘调整大小。手机通过左上角菜单选文件，底部 AriShell 切换终端。设置中可重置布局、切换主题或更改界面语言。Markdown 保留原文。
+- 拖动侧栏右边缘或终端上边缘调整大小。手机通过左上角菜单选文件，底部 AriShell 切换终端。设置中可重置布局、切换主题或更改语言。标题栏的 EN / 中文 按钮可同步切换界面与 Markdown 内容；语言偏好保存在本地，新访客默认根据浏览器语言选择。Raw、Preview、搜索、复制、下载与 AriShell cat 均使用所选语言。
 - AriShell 支持 help、whoami、ls、tree、cat、cd、pwd、clear、history、neofetch、version、open。上下键回看历史，Tab 补全，Ctrl+C 取消输入。示例为 cd skills，再执行 open music/SKILL.md。根目录为 /，不支持管道、脚本或系统命令。
 
 ## 内容与架构
@@ -41,6 +41,7 @@ npm run preview
 - workspace/ 中的 IDENTITY.md 首个一级标题提供显示名，保留 Name、Creature、Vibe、Emoji、Avatar 字段。Gender 是公开介绍补充项。SOUL.md 管理价值观，AGENTS.md 管理交流原则，USER.md 面向访问者，TOOLS.md 记录工具，HEARTBEAT.md 记录近况，MEMORY.md 记录公开经历。缺失资料用“待编辑”表示。
 - 日期记录使用 memory/YYYY-MM-DD.md。初始日期文件仅为占位。成长时间线索引 src/growth.json 初始为空。发布时按新到旧添加对象，每项含 date、version 和 path，path 指向已经审核的日期文件。事件和更新说明写在对应 Markdown 中。版本号由本人指定，界面 main 为视觉标识，不读取 Git 历史。
 - 技能存放于 skills/目录名/SKILL.md，保留 YAML 前置区的 name 与单行 description，name 对应目录名。预览隐藏前置区，源码和下载保留原文。
+- 中文原稿位于 workspace/，英文译本维护于 src/content.en.json，键与原有虚拟文件路径一致。修改中文后应同步维护英文译本并重新构建发布；sudo 目前只编辑中文原稿，打开草稿时自动切换为中文。翻译不自动生成。
 - src/fs.ts 的 import.meta.glob 是明确的公开文件清单。新增文件须审核后加入清单。Explorer、搜索、Monaco、react-markdown 和 xterm.js 共用这一份数据。禁止将私人工作区、密钥和未经审核的日志放入仓库。public/ 内容全部直传，限公开资源。
 - src/main.tsx 管理视图与快捷键，Zustand 在 localStorage 的 openari.v1 保存偏好。src/Raw.tsx 延迟加载 Monaco 和本地 Worker。src/Shell.tsx 仅解释内置命令，历史随终端销毁。src/style.css 管理主题及触屏布局。public/ari.svg 和 night.svg 是本站图形资源。
 - 修改内容后重新构建并发布。任何打包的内容均可被访问者读取，界面隐藏无法保护隐私。
