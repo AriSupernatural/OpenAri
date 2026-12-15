@@ -697,3 +697,16 @@ form.popup button {
 form.popup a {
   color: var(--accent);
 }
+
+/* Keep the language switch visible on desktop and narrow screens. */
+.language-toggle {
+  flex: none;
+  font-size: 12px;
+  border: 1px solid var(--border);
+  padding: 4px 8px;
+}
+@media (max-width: 720px) {
+  header .center { min-width: 0; }
+  header .command { min-width: 0; overflow: hidden; }
+  .language-toggle { padding: 4px 6px; }
+}
