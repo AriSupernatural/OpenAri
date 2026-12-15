@@ -1,3 +1,5 @@
+import english from "./content.en.json";
+
 export const home = "IDENTITY.md";
 const sources = import.meta.glob<string>(
   [
@@ -47,3 +49,9 @@ export function resolve(dir: string, path: string) {
   return parts.join("/");
 }
 export const owner = files[home].match(/^# (.+)$/m)![1];
+
+// All languages share the same virtual paths; only content changes.
+const englishFiles: Record<string, string> = english;
+export function localizedText(path: string, zh: boolean): string {
+  return zh ? files[path] : (englishFiles[path] ?? files[path]);
+}
