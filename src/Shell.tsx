@@ -2,7 +2,7 @@ import { Terminal } from "@xterm/xterm";
 import { FitAddon } from "@xterm/addon-fit";
 import "@xterm/xterm/css/xterm.css";
 import { useEffect, useRef } from "react";
-import { children, directory, resolve, files, localizedText, identityField, nameOf, owner } from "./fs";
+import { children, directory, resolve, files, identityField, localizedText, identityField, nameOf, owner } from "./fs";
 import { version } from "../package.json";
 const commands =
   "help whoami ls tree cat cd pwd clear history neofetch version open sudo".split(
