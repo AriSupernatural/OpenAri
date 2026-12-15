@@ -710,3 +710,5 @@ form.popup a {
   header .command { min-width: 0; overflow: hidden; }
   .language-toggle { padding: 4px 6px; }
 }
+
+.identity img.identity-avatar { width: 120px; height: 120px; object-fit: cover; border-radius: 50%; display: block; margin: 0 auto 12px; }
