@@ -48,7 +48,11 @@ export function resolve(dir: string, path: string) {
     else if (s && s !== "." && s !== "~") parts.push(s);
   return parts.join("/");
 }
-export const owner = files[home].match(/^# (.+)$/m)![1];
+// Support OpenClaw's plain fields as well as legacy bold Markdown labels.
+export function identityField(text: string, field: string): string | undefined {
+  return text.split("\n").map((line) => line.replace(/\*\*/g, "").trim()).find((line) => line.startsWith("- " + field + ":"))?.slice(field.length + 3).trim() || undefined;
+}
+export const owner = identityField(files[home], "Name") ?? files[home].match(/^# (.+)$/m)?.[1] ?? "Ari_Supernatural";
 
 // All languages share the same virtual paths; only content changes.
 const englishFiles: Record<string, string> = english;
