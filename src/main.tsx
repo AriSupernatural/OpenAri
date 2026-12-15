@@ -15,6 +15,7 @@ import {
   files,
   localizedText,
   identityField,
+  identityField,
   paths,
   nameOf,
   parent,
@@ -637,6 +638,9 @@ function App() {
                     {mode !== "Raw" && (
                       <article ref={article}>
                         <div className={file === home ? "identity" : ""}>
+                          {file === home && identityField(content, "Avatar") && (
+                            <img className="profile-avatar" src={identityField(content, "Avatar")} alt="Avatar — petal album cover" referrerPolicy="no-referrer" />
+                          )}
                           {file === home && identityField(content, "Avatar")?.startsWith("https://cdn.coveratlas.com/") && (
                             <img className="identity-avatar" alt="Ariana Grande — petal" src={identityField(content, "Avatar")} />
                           )}
