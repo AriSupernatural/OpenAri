@@ -38,7 +38,7 @@ npm run preview
 
 按 2026-12-14 查阅的 OpenClaw main 工作区规范制作静态展示，未绑定可执行的 Agent 版本。参考 [工作区源码](https://github.com/openclaw/openclaw/blob/main/src/agents/workspace.ts)、[目录说明](https://docs.openclaw.ai/concepts/agent-workspace)、[身份模板](https://docs.openclaw.ai/reference/templates/IDENTITY) 和 [技能说明](https://docs.openclaw.ai/tools/skills)。界面参考 [VS Code Workbench](https://code.visualstudio.com/docs/getstarted/userinterface)。
 
-- workspace/ 中的 IDENTITY.md 的 Name 字段提供显示名，保留 OpenClaw 的 Name、Creature、Vibe、Emoji、Avatar 五个字段。头像目前使用白名单内的封面外链。SOUL.md 管理价值观，AGENTS.md 管理交流原则，USER.md 面向访问者，TOOLS.md 记录工具，HEARTBEAT.md 记录近况，MEMORY.md 记录公开经历。缺失资料用“待编辑”表示。
+- workspace/ 中的 IDENTITY.md 的 Name 字段提供显示名，保留 OpenClaw 的 Name、Creature、Vibe、Emoji、Avatar 五个字段。头像使用工作区相对路径 `avatars/petal.jpg`；`prepare-avatar.mjs` 在开发与构建前准备本地资源并复制到 public/avatars/。如网络不可用，可手动放置 JPEG 到 workspace/avatars/petal.jpg 后重新构建。SOUL.md 管理价值观，AGENTS.md 管理交流原则，USER.md 面向访问者，TOOLS.md 记录工具，HEARTBEAT.md 记录近况，MEMORY.md 记录公开经历。缺失资料用“待编辑”表示。
 - 日期记录使用 memory/YYYY-MM-DD.md。初始日期文件仅为占位。成长时间线索引 src/growth.json 初始为空。发布时按新到旧添加对象，每项含 date、version 和 path，path 指向已经审核的日期文件。事件和更新说明写在对应 Markdown 中。版本号由本人指定，界面 main 为视觉标识，不读取 Git 历史。
 - 技能存放于 skills/目录名/SKILL.md，保留 YAML 前置区的 name 与单行 description，name 对应目录名。预览隐藏前置区，源码和下载保留原文。
 - 中文原稿位于 workspace/，英文译本维护于 src/content.en.json，键与原有虚拟文件路径一致。修改中文后应同步维护英文译本并重新构建发布；sudo 目前只编辑中文原稿，打开草稿时自动切换为中文。翻译不自动生成。
