@@ -14,6 +14,7 @@ import {
   owner,
   files,
   localizedText,
+  identityField,
   paths,
   nameOf,
   parent,
@@ -114,7 +115,7 @@ function App() {
   );
   const draft = sudo.draft?.path === file ? sudo.draft : null;
   const content = draft?.text ?? localizedText(file, zh);
-  const currentOwner = files[home].match(/^# (.+)$/m)?.[1] || owner;
+  const currentOwner = identityField(files[home], "Name") || owner;
   const [outline, outlineOpen] = useState(false);
   const article = useRef<HTMLElement>(null);
   const tr = (a: string, b: string) => (zh ? b : a);
@@ -636,6 +637,9 @@ function App() {
                     {mode !== "Raw" && (
                       <article ref={article}>
                         <div className={file === home ? "identity" : ""}>
+                          {file === home && identityField(content, "Avatar")?.startsWith("https://cdn.coveratlas.com/") && (
+                            <img className="identity-avatar" alt="Ariana Grande — petal" src={identityField(content, "Avatar")} />
+                          )}
                           <Markdown
                             remarkPlugins={[gfm]}
                             components={{
@@ -669,13 +673,15 @@ function App() {
                                       const key = content
                                         .split("\n")
                                         [node.position.start.line - 1]?.match(
-                                          /^- \*\*(\w+):/,
+                                          /^-(?: )+(?:\*\*)?(\w+):/,
                                         )?.[1];
                                       const symbols: Record<string, string> = {
                                         Name: "person",
                                         Creature: "pulse",
                                         Vibe: "sparkle",
                                         Gender: "symbol-misc",
+                                        Emoji: "smiley",
+                                        Avatar: "file-media",
                                       };
                                       return (
                                         key &&
