@@ -712,3 +712,12 @@ form.popup a {
 }
 
 .identity img.identity-avatar { width: 120px; height: 120px; object-fit: cover; border-radius: 50%; display: block; margin: 0 auto 12px; }
+
+.identity img.profile-avatar {
+  width: 120px;
+  height: 120px;
+  max-width: 100%;
+  object-fit: cover;
+  border-radius: 12px;
+}
+.identity li { overflow-wrap: anywhere; }
